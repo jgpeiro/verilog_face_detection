@@ -1,4 +1,4 @@
-# Tang Primer 20K — FPGA Image Lab
+# Tang Primer 20K — FPGA Image Lab, by Opus 5.5
 
 Live camera image processing and face detection on the Sipeed Tang Primer 20K (Gowin GW2A-LV18PG256C8/I7) with the Dock carrier board, in Verilog. Port of the Tang Nano 4K image lab and face lab.
 
