@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="485" viewBox="0 0 828 485">
+<rect x="0" y="0" width="828" height="485" fill="#F4F4F4"/>
+<rect x="30" y="25" width="768.0" height="435.20000000000005" rx="0" fill="#12161E" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="558.0" y="25" width="240.0" height="435.20000000000005" rx="0" fill="#1A202B" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="33.2" y="28.2" width="518.4" height="390.40000000000003" rx="0" fill="#3C4658" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="36.4" y="31.4" width="512.0" height="384.0" rx="0" fill="#5C7FA6" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="36.4" y="31.4" width="51.2" height="384.0" rx="0" fill="#3F5875" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="497.20000000000005" y="31.4" width="51.2" height="384.0" rx="0" fill="#3F5875" fill-opacity="1" stroke="none" stroke-width="1"/>
+<text x="292.40000000000003" y="217.0" font-family="Roboto, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#FFFFFF">camera picture 320 × 240</text>
+<text x="292.40000000000003" y="236.20000000000002" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="normal" fill="#E8ECF2">from the frame buffer, at (4, 4)</text>
+<text x="292.40000000000003" y="265.0" font-family="Roboto, sans-serif" font-size="9" text-anchor="middle" font-weight="normal" fill="#C9D6E6" font-style="italic">face detector view: columns 32..287 of the picture</text>
+<text x="62.0" y="345.0" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#C9D6E6" transform="rotate(-90 62.0 345.0)">dimmed</text>
+<text x="522.8" y="345.0" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#C9D6E6" transform="rotate(-90 522.8 345.0)">dimmed</text>
+<text x="36.4" y="444.20000000000005" font-family="'Roboto Mono', monospace" font-size="15" text-anchor="start" font-weight="bold" fill="#FFB000">05  SOBEL EDGES</text>
+<text x="564.4" y="45.8" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#E8ECF2">TANG PRIMER 20K</text>
+<text x="564.4" y="65.0" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#E8ECF2">FPGA IMAGE LAB</text>
+<text x="564.4" y="106.60000000000001" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#9FD8FF">info 1 (setting)</text>
+<text x="564.4" y="125.80000000000001" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#9FD8FF">info 2</text>
+<text x="564.4" y="145.0" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#9FD8FF">info 3</text>
+<text x="564.4" y="164.20000000000002" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#9FD8FF">SPLIT VIEW</text>
+<text x="564.4" y="202.60000000000002" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#7F8AA0">key hints ×5</text>
+<text x="564.4" y="317.8" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#60E070">FACE FOUND  12/S</text>
+<text x="564.4" y="413.8" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#60E070">CAMERA OK</text>
+<text x="564.4" y="433.0" font-family="'Roboto Mono', monospace" font-size="9" text-anchor="start" font-weight="normal" fill="#9FD8FF">30 FPS  320X240</text>
+<text x="414.0" y="17" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">480 px</text>
+<text x="20" y="242.60000000000002" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B" transform="rotate(-90 20 242.60000000000002)">272 px</text>
+<text x="678.0" y="476.20000000000005" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#6B6B6B" font-style="italic">panel x ≥ 330, text at x = 334</text>
+<text x="222.0" y="476.20000000000005" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#6B6B6B" font-style="italic">effect name: 2× font at (4, 252)</text>
+</svg>

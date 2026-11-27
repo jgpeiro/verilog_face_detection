@@ -1,0 +1,29 @@
+{
+ "reg": [
+  {
+   "name": "B[4:0]",
+   "bits": 5,
+   "type": 5
+  },
+  {
+   "name": "G[2:0]",
+   "bits": 3,
+   "type": 4
+  },
+  {
+   "name": "G[5:3]",
+   "bits": 3,
+   "type": 4
+  },
+  {
+   "name": "R[4:0]",
+   "bits": 5,
+   "type": 2
+  }
+ ],
+ "config": {
+  "bits": 16,
+  "lanes": 1,
+  "hspace": 560
+ }
+}

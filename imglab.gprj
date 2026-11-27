@@ -1,0 +1,21 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW2A-18C" pn="GW2A-LV18PG256C8/I7">gw2a18c-011</Device>
+    <FileList>
+        <File path="src/clocks.v" type="file.verilog" enable="1"/>
+        <File path="src/ov2640_init_rom.v" type="file.verilog" enable="1"/>
+        <File path="src/ov2640_config.v" type="file.verilog" enable="1"/>
+        <File path="src/cam_monitor.v" type="file.verilog" enable="1"/>
+        <File path="src/ui_control.v" type="file.verilog" enable="1"/>
+        <File path="src/cam_pipeline.v" type="file.verilog" enable="1"/>
+        <File path="src/frame_buffer.v" type="file.verilog" enable="1"/>
+        <File path="src/osd_rom.v" type="file.verilog" enable="1"/>
+        <File path="src/lcd_out.v" type="file.verilog" enable="1"/>
+        <File path="src/top.v" type="file.verilog" enable="1"/>
+        <File path="src/imglab.cst" type="file.cst" enable="1"/>
+        <File path="src/imglab.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>

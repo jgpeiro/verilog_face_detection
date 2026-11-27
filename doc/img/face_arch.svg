@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<rect x="0" y="0" width="900" height="330" fill="#F4F4F4"/>
+<rect x="10" y="10" width="250" height="310" rx="5" fill="#FDE5CC" fill-opacity="0.35" stroke="#E0A05C" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="17" y="22" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="start" font-weight="bold" fill="#7A4310">camera PCLK</text>
+<rect x="275" y="10" width="400" height="310" rx="5" fill="#F8DCE3" fill-opacity="0.35" stroke="#D88399" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="282" y="22" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="start" font-weight="bold" fill="#7A1F38">clk_eng 36 MHz</text>
+<rect x="690" y="10" width="200" height="310" rx="5" fill="#D6EEF0" fill-opacity="0.35" stroke="#6AB0B7" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="883" y="22" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="end" font-weight="bold" fill="#1C5459">clk_lcd 9 MHz</text>
+<rect x="25" y="40" width="220" height="56" rx="3" fill="#DDF0DC" stroke="#7DB57B" stroke-width="1"/>
+<text x="135.0" y="61.55" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#21562A">cam_pipeline stage 3</text>
+<text x="135.0" y="74.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">luma Y = (R + 2G + B) / 4</text>
+<text x="135.0" y="83.94999999999999" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">with x, y of every pixel</text>
+<rect x="25" y="120" width="220" height="86" rx="3" fill="#DDF0DC" stroke="#7DB57B" stroke-width="1"/>
+<text x="135.0" y="146.85" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#21562A">face_capture</text>
+<text x="135.0" y="159.54999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">waits for a frame start after cap_req</text>
+<text x="135.0" y="169.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">columns 32..287, 4×4 blocks</text>
+<text x="135.0" y="178.95" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">pixel = Σ4 rows (Σ4 px / 8), 9 bit</text>
+<text x="135.0" y="188.64999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">read-modify-write on port A</text>
+<rect x="25" y="230" width="220" height="70" rx="3" fill="#E4DFF3" stroke="#9A8BC6" stroke-width="1"/>
+<text x="135.0" y="253.45" font-family="Roboto, sans-serif" font-size="9" text-anchor="middle" font-weight="bold" fill="#3E2F75">face_ram  4096 × 9</text>
+<text x="135.0" y="266.15" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">0..3839  64×60 image</text>
+<text x="135.0" y="275.84999999999997" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">3840..3980  points, box, flags</text>
+<text x="135.0" y="285.55" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">3984..  detector hits</text>
+<rect x="290" y="40" width="170" height="70" rx="3" fill="#F8DCE3" stroke="#D88399" stroke-width="1"/>
+<text x="375.0" y="63.7" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#7A1F38">face_engine</text>
+<text x="375.0" y="76.4" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">ROM header, capture</text>
+<text x="375.0" y="86.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">handshake, sequencing,</text>
+<text x="375.0" y="95.8" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">box smoothing, results</text>
+<rect x="290" y="130" width="170" height="80" rx="3" fill="#F7D2D6" stroke="#C8485F" stroke-width="1"/>
+<text x="375.0" y="153.85" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#7A1428">lbp_detector</text>
+<text x="375.0" y="166.54999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">6 window sizes 24–54 px</text>
+<text x="375.0" y="176.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">18 cascade stages</text>
+<text x="375.0" y="185.95" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">MB-LBP features, 256-bit LUTs</text>
+<text x="375.0" y="195.64999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">grouping + divider</text>
+<rect x="480" y="130" width="180" height="80" rx="3" fill="#F7D2D6" stroke="#C8485F" stroke-width="1"/>
+<text x="570.0" y="153.85" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#7A1428">ert_landmarks</text>
+<text x="570.0" y="166.54999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">67 trees, depth 3</text>
+<text x="570.0" y="176.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">2 pixels compared per node</text>
+<text x="570.0" y="185.95" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">3 PCA coefficients per leaf</text>
+<text x="570.0" y="195.64999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">68 points, 18×18 multiplier</text>
+<rect x="480" y="40" width="180" height="70" rx="3" fill="#E4DFF3" stroke="#9A8BC6" stroke-width="1"/>
+<text x="570.0" y="63.7" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#3E2F75">face_rom  4096 × 18</text>
+<text x="570.0" y="76.4" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">4 BSRAM</text>
+<text x="570.0" y="86.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">LBP cascade (18 stages)</text>
+<text x="570.0" y="95.8" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">dlib trees, features, shape</text>
+<rect x="705" y="130" width="170" height="80" rx="3" fill="#D6EEF0" stroke="#6AB0B7" stroke-width="1"/>
+<text x="790.0" y="158.7" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#1C5459">face_overlay</text>
+<text x="790.0" y="171.39999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">result mirror (LUT RAM)</text>
+<text x="790.0" y="181.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">per-line point list (16)</text>
+<text x="790.0" y="190.79999999999998" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">3×3 dots, 2-px box</text>
+<rect x="705" y="40" width="170" height="70" rx="3" fill="#D6EEF0" stroke="#6AB0B7" stroke-width="1"/>
+<text x="790.0" y="68.55" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#1C5459">lcd_out</text>
+<text x="790.0" y="81.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">draws over the picture,</text>
+<text x="790.0" y="90.94999999999999" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">dims the side strips</text>
+<polyline points="135,96 135,120" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="135,120 131.8,113.0 138.2,113.0" fill="#555555"/>
+<polyline points="135,206 135,230" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="135,230 131.8,223.0 138.2,223.0" fill="#555555"/>
+<text x="141" y="222" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">port A</text>
+<polyline points="290,100 265,100 265,150 245,150" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="245,150 252.0,146.8 252.0,153.2" fill="#555555"/>
+<polygon points="290,100 283.0,103.2 283.0,96.8" fill="#555555"/>
+<text x="293" y="124" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="start" font-weight="normal" fill="#6B6B6B">cap_req / cap_ack</text>
+<polyline points="245,265 375,265 375,210" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="375,210 378.2,217.0 371.8,217.0" fill="#555555"/>
+<polygon points="245,265 252.0,261.8 252.0,268.2" fill="#555555"/>
+<text x="310" y="260" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">port B</text>
+<polyline points="375,110 375,130" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="375,130 371.8,123.0 378.2,123.0" fill="#555555"/>
+<polygon points="375,110 378.2,117.0 371.8,117.0" fill="#555555"/>
+<polyline points="460,170 480,170" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="480,170 473.0,173.2 473.0,166.8" fill="#555555"/>
+<text x="470" y="165" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">box</text>
+<polyline points="570,110 570,130" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="570,130 566.8,123.0 573.2,123.0" fill="#555555"/>
+<text x="576" y="123" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">model</text>
+<polyline points="460,75 480,75" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="480,75 473.0,78.2 473.0,71.8" fill="#555555"/>
+<polygon points="460,75 467.0,71.8 467.0,78.2" fill="#555555"/>
+<polyline points="660,190 705,190" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="705,190 698.0,193.2 698.0,186.8" fill="#555555"/>
+<text x="683" y="184" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">result writes</text>
+<polyline points="790,130 790,110" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="790,110 793.2,117.0 786.8,117.0" fill="#555555"/>
+<text x="475" y="290" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#6B6B6B" font-style="italic">loop: capture (≈1 frame) → detect (≈46 ms)</text>
+<text x="475" y="302" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#6B6B6B" font-style="italic">→ landmarks → write results</text>
+</svg>

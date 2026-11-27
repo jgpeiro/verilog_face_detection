@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
+<rect x="0" y="0" width="900" height="300" fill="#F4F4F4"/>
+<rect x="10" y="10" width="520" height="280" rx="5" fill="#FDE5CC" fill-opacity="0.35" stroke="#E0A05C" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="17" y="22" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="start" font-weight="bold" fill="#7A4310">write side: camera PCLK</text>
+<rect x="545" y="10" width="345" height="280" rx="5" fill="#D6EEF0" fill-opacity="0.35" stroke="#6AB0B7" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="883" y="22" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="end" font-weight="bold" fill="#1C5459">read side: 9 MHz LCD clock</text>
+<rect x="25" y="40" width="150" height="70" rx="3" fill="#FCF3C6" stroke="#D3BA4E" stroke-width="1"/>
+<text x="100.0" y="63.7" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#5E4D07">stage A: transform</text>
+<text x="100.0" y="76.4" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Y = (R + 2G + B) / 4</text>
+<text x="100.0" y="86.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">U = B − G,  V = R − G</text>
+<text x="100.0" y="95.8" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Y → 6 bit, 2×2 dither</text>
+<rect x="195" y="40" width="145" height="70" rx="3" fill="#FCF3C6" stroke="#D3BA4E" stroke-width="1"/>
+<text x="267.5" y="68.55" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#5E4D07">stage B: pair</text>
+<text x="267.5" y="81.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">left pixel held,</text>
+<text x="267.5" y="90.94999999999999" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">pair sums of U, V</text>
+<rect x="195" y="135" width="145" height="60" rx="3" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="267.5" y="158.55" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">top-row buffer</text>
+<text x="267.5" y="171.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">256 × 32 BSRAM</text>
+<text x="267.5" y="180.95000000000002" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">{Y, Y, ΣU, ΣV}</text>
+<rect x="360" y="40" width="155" height="70" rx="3" fill="#FCF3C6" stroke="#D3BA4E" stroke-width="1"/>
+<text x="437.5" y="63.7" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#5E4D07">block word</text>
+<text x="437.5" y="76.4" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">bottom-right pixel:</text>
+<text x="437.5" y="86.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">U, V = Σ4 / 32 → 6 bit</text>
+<text x="437.5" y="95.8" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">address (y/2)·160 + x/2</text>
+<rect x="300" y="215" width="250" height="55" rx="3" fill="#E4DFF3" stroke="#9A8BC6" stroke-width="1"/>
+<text x="425.0" y="240.9" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#3E2F75">mem  19200 × 36  (38 BSRAM)</text>
+<text x="425.0" y="253.6" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">one word per 2×2 block</text>
+<rect x="570" y="40" width="150" height="70" rx="3" fill="#D6EEF0" stroke="#6AB0B7" stroke-width="1"/>
+<text x="645.0" y="68.55" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#1C5459">address</text>
+<text x="645.0" y="81.25" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">(y/2)·160 + x/2</text>
+<text x="645.0" y="90.94999999999999" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">quadrant = {y0, x0}</text>
+<rect x="735" y="40" width="140" height="70" rx="3" fill="#D6EEF0" stroke="#6AB0B7" stroke-width="1"/>
+<text x="805.0" y="63.7" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#1C5459">decode</text>
+<text x="805.0" y="76.4" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">pick Y of the quadrant</text>
+<text x="805.0" y="86.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">G = Y − (U+V)/4</text>
+<text x="805.0" y="95.8" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">R = V + G, B = U + G</text>
+<rect x="735" y="140" width="140" height="45" rx="3" fill="#D6EEF0" stroke="#6AB0B7" stroke-width="1"/>
+<text x="805.0" y="160.9" font-family="Roboto, sans-serif" font-size="9.5" text-anchor="middle" font-weight="bold" fill="#1C5459">RGB888</text>
+<text x="805.0" y="173.6" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">2 clocks after r_en</text>
+<polyline points="175,75 195,75" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="195,75 188.0,78.2 188.0,71.8" fill="#555555"/>
+<polyline points="267,110 267,135" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="267,135 263.8,128.0 270.2,128.0" fill="#555555"/>
+<text x="273" y="127" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">even rows: write</text>
+<polyline points="340,165 437,165 437,110" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="437,110 440.2,117.0 433.8,117.0" fill="#555555"/>
+<text x="380" y="160" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#6B6B6B">odd rows: read</text>
+<polyline points="340,75 360,75" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="360,75 353.0,78.2 353.0,71.8" fill="#555555"/>
+<polyline points="437,110 437,112" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polyline points="470,110 470,215" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="470,215 466.8,208.0 473.2,208.0" fill="#555555"/>
+<text x="476" y="165" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">write</text>
+<polyline points="645,110 645,242 550,242" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="550,242 557.0,238.8 557.0,245.2" fill="#555555"/>
+<polygon points="645,110 648.2,117.0 641.8,117.0" fill="#555555"/>
+<text x="651" y="180" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">read</text>
+<polyline points="720,75 735,75" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="735,75 728.0,78.2 728.0,71.8" fill="#555555"/>
+<polyline points="805,110 805,140" fill="none" stroke="#555555" stroke-width="1.1"/>
+<polygon points="805,140 801.8,133.0 808.2,133.0" fill="#555555"/>
+</svg>

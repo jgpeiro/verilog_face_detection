@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="310" viewBox="0 0 860 310">
+<rect x="0" y="0" width="860" height="310" fill="#F4F4F4"/>
+<text x="10" y="22" font-family="Roboto, sans-serif" font-size="9" text-anchor="start" font-weight="bold" fill="#333333">face_rom  (4096 × 18 bit)</text>
+<rect x="140" y="32" width="360" height="18" rx="3" fill="#E9E9E9" stroke="#9C9C9C" stroke-width="1"/>
+<text x="320.0" y="43.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#333333">header: bases, counts, constants</text>
+<text x="130" y="41" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">0</text>
+<text x="510" y="44.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">read once by face_engine</text>
+<rect x="140" y="50" width="360" height="16" rx="3" fill="#E9E9E9" stroke="#9C9C9C" stroke-width="1"/>
+<text x="320.0" y="60.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#333333">scale table (6 window sizes)</text>
+<text x="130" y="59" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">16</text>
+<text x="510" y="61.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">{m, x max, y max}</text>
+<rect x="140" y="66" width="360" height="28" rx="3" fill="#FFFFFF" stroke="#9C9C9C" stroke-width="1"/>
+<text x="320.0" y="82.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#333333">old camera table (not used here)</text>
+<text x="130" y="75" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">32</text>
+<text x="510" y="83.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">from the 4K face lab; ov2640_config sets up the camera</text>
+<rect x="140" y="94" width="360" height="16" rx="3" fill="#F7D2D6" stroke="#C8485F" stroke-width="1"/>
+<text x="320.0" y="104.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#7A1428">LBP stage table (18)</text>
+<text x="130" y="103" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">265</text>
+<text x="510" y="105.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">{n weak, threshold}</text>
+<rect x="140" y="110" width="360" height="70" rx="3" fill="#F7D2D6" stroke="#C8485F" stroke-width="1"/>
+<text x="320.0" y="147.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#7A1428">LBP weak classifiers (119 × 16 words)</text>
+<text x="130" y="119" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">283</text>
+<text x="510" y="148.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">256-bit LUT + 32-bit header each</text>
+<rect x="140" y="180" width="360" height="50" rx="3" fill="#F8DCE3" stroke="#D88399" stroke-width="1"/>
+<text x="320.0" y="207.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#7A1F38">ERT trees (67 × 19 words)</text>
+<text x="130" y="189" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">2187</text>
+<text x="510" y="208.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">splits, thresholds, 8 leaves of 3 coefficients</text>
+<rect x="140" y="230" width="360" height="22" rx="3" fill="#E4DFF3" stroke="#9A8BC6" stroke-width="1"/>
+<text x="320.0" y="243.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#3E2F75">ERT feature positions</text>
+<text x="130" y="239" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">3460</text>
+<text x="510" y="244.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">Q8 position inside the face rectangle</text>
+<rect x="140" y="252" width="360" height="26" rx="3" fill="#E4DFF3" stroke="#9A8BC6" stroke-width="1"/>
+<text x="320.0" y="267.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#3E2F75">mean shape + 3 × 68 basis</text>
+<text x="130" y="261" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">3820</text>
+<text x="510" y="268.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">shape = mean + Σ αk · basis k</text>
+<rect x="140" y="278" width="360" height="14" rx="3" fill="#E9E9E9" stroke="#9C9C9C" stroke-width="1"/>
+<text x="320.0" y="287.75" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#333333">unused</text>
+<text x="130" y="287" font-family="'Roboto Mono', monospace" font-size="7.5" text-anchor="end" font-weight="normal" fill="#6B6B6B">4092</text>
+<text x="510" y="288.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B"></text>
+</svg>

@@ -1,0 +1,142 @@
+/* Tang Primer 20K Image Lab - Design and Architecture
+   Paged-media stylesheet for WeasyPrint (see build_doc.py). */
+
+:root {
+  --accent: #C94F63;
+  --accent-dark: #B03A50;
+  --ink: #333333;
+  --muted: #6B6B6B;
+  --link: #1E6FD9;
+  --code: #C8385A;
+  --rule: #C94F63;
+  --gutter: 27mm;          /* left column for figure and table captions */
+}
+
+@page {
+  size: A4;
+  margin: 24mm 17mm 21mm 17mm;
+  @top-left {
+    content: "Tang Primer 20K Image Lab · Design and Architecture";
+    font: 400 7.6pt Roboto; color: var(--accent);
+    vertical-align: bottom; padding-bottom: 3.2mm;
+    border-bottom: 1.7pt solid var(--rule); width: 100%;
+  }
+  @bottom-left {
+    content: string(section);
+    font: 400 7.6pt Roboto; color: var(--accent);
+    vertical-align: top; padding-top: 3.2mm;
+    border-top: 0.9pt solid var(--rule); width: 50%;
+  }
+  @bottom-right {
+    content: counter(page);
+    font: 700 7.6pt Roboto; color: var(--accent);
+    vertical-align: top; padding-top: 3.2mm;
+    border-top: 0.9pt solid var(--rule); width: 50%;
+  }
+}
+@page cover {
+  margin: 0;
+  background: var(--accent);
+  @top-left { content: none; border: none; }
+  @bottom-left { content: none; border: none; }
+  @bottom-right { content: none; border: none; }
+}
+@page front {
+  @bottom-left { content: ""; }
+}
+
+html { font-family: Roboto, sans-serif; font-size: 8.7pt; color: var(--ink); line-height: 1.55; }
+body { margin: 0; }
+p { margin: 0 0 2.4mm 0; text-align: justify; hyphens: auto; }
+a { color: var(--link); text-decoration: none; }
+code, .mono { font-family: 'Roboto Mono', monospace; font-size: 0.88em; color: var(--code); }
+strong { font-weight: 700; }
+sub, sup { line-height: 0; }
+
+/* ---------------------------------------------------------------- cover */
+.cover { page: cover; height: 297mm; position: relative; color: white; break-after: page; }
+.cover .top { position: absolute; top: 11mm; left: 14mm; font-size: 7.8pt; }
+.cover .top b { font-weight: 700; }
+.cover .head { position: absolute; top: 44mm; left: 38mm; right: 16mm; }
+.cover h1.title { margin: 0 0 1.5mm 0; break-before: avoid;
+  font: 700 24pt 'Roboto Slab'; line-height: 1.2; color: white; string-set: none; }
+.cover .subtitle { font: 300 19pt 'Roboto Slab'; line-height: 1.38; }
+.cover .bottom { position: absolute; bottom: 12mm; left: 14mm; right: 14mm; font-size: 7.8pt; }
+.cover .bottom b { font-weight: 700; }
+.cover .bottom .right { float: right; }
+.cover .art { position: absolute; left: 38mm; right: 18mm; top: 118mm; }
+.cover .art img { width: 100%; border: 3pt solid rgba(255,255,255,0.85); }
+
+/* ---------------------------------------------------------------- content column */
+.front, .chapter { margin-left: var(--gutter); }
+.front { page: front; }
+.chapter, .front { break-before: page; }
+h1 { font: 700 19pt 'Roboto Slab'; margin: 4mm 0 6mm 0; color: #303030; line-height: 1.2; }
+.chapter > h1 { counter-increment: chapter; counter-reset: section;
+  string-set: section "Chapter " counter(chapter) ". " content(); }
+.chapter > h1::before { content: "Chapter " counter(chapter) ". "; }
+.chapter.appendix > h1 { counter-increment: appendix; string-set: section "Appendix " counter(appendix, upper-alpha) ". " content(); }
+.chapter.appendix > h1::before { content: "Appendix " counter(appendix, upper-alpha) ". "; }
+body { counter-reset: chapter appendix figure table; }
+h2 { font: 500 12.5pt Roboto; margin: 6mm 0 2.6mm 0; color: #303030; counter-increment: section; counter-reset: sub;
+  string-set: section counter(chapter) "." counter(section) ". " content(); break-after: avoid; }
+h2::before { content: counter(chapter) "." counter(section) ". "; }
+h3 { font: 500 10pt Roboto; margin: 4.5mm 0 2mm 0; counter-increment: sub; break-after: avoid; }
+h3::before { content: counter(chapter) "." counter(section) "." counter(sub) ". "; }
+.front h1 { string-set: section content(); }
+
+/* ---------------------------------------------------------------- figures and tables */
+figure { margin: 3.5mm 0 4.5mm 0; position: relative; break-inside: avoid; }
+figure img { width: 100%; display: block; }
+figure.panel img { background: #F4F4F4; }
+figure.narrow img { width: 78%; }
+figure.half img { width: 55%; }
+figure.small img { width: 34%; }
+figure.small2 img { width: 46%; }
+figcaption, .tcap { position: absolute; left: calc(-1 * var(--gutter)); width: calc(var(--gutter) - 4mm); top: 0;
+  font: italic 300 7.4pt 'Roboto Condensed', Roboto; color: var(--muted); line-height: 1.45; text-align: left; hyphens: auto; }
+figure { counter-increment: figure; }
+figcaption::before { content: "Figure " counter(figure) ". "; }
+figure.wide { margin-left: calc(-1 * var(--gutter)); }
+figure.wide figcaption { position: static; width: auto; margin: 0 0 1.5mm 0; }
+.tablewrap { position: relative; margin: 3mm 0 4.5mm 0; counter-increment: table; break-inside: avoid; }
+.tcap::before { content: "Table " counter(table) ". "; }
+a.fig::after { content: target-counter(attr(href), figure); }
+a.tab::after { content: target-counter(attr(href), table); }
+a.sec::after { content: target-counter(attr(href), chapter) "." target-counter(attr(href), section); }
+a.chap::after { content: target-counter(attr(href), chapter); }
+
+table { border-collapse: collapse; width: 100%; font-size: 7.9pt; line-height: 1.4; }
+th { background: #E0E0E0; font-weight: 500; text-align: left; padding: 1.5mm 2mm; border: 0.5pt solid #B8B8B8; }
+td { padding: 1.4mm 2mm; border: 0.5pt solid #C4C4C4; vertical-align: top; }
+td.c, th.c { text-align: center; } td.r, th.r { text-align: right; }
+td code { font-size: 0.92em; }
+tr { break-inside: avoid; }
+table.kv td:first-child { font-weight: 500; width: 30%; }
+table.plain td { border: none; padding: 0.6mm 2mm 0.6mm 0; }
+table.plain td:first-child { font-weight: 700; width: 32%; }
+
+/* ---------------------------------------------------------------- lists, notes, code */
+ul { margin: 0 0 2.6mm 0; padding-left: 4.5mm; }
+li { margin: 0 0 1.2mm 0; text-align: justify; }
+ul li::marker { color: var(--muted); }
+.note { border: 0.8pt solid var(--accent); padding: 2.2mm 3mm; margin: 6mm 0 4mm 0; position: relative; break-inside: avoid; }
+.note::before { content: "!"; position: absolute; top: -5.6mm; left: 0; width: 3.6mm; height: 3.6mm; border-radius: 50%;
+  background: var(--accent); color: white; font: 700 7pt Roboto; text-align: center; line-height: 3.6mm; }
+.note::after { content: "NOTE"; position: absolute; top: -5.5mm; left: 5mm; font: 700 7.4pt Roboto; color: var(--accent); }
+.note p:last-child { margin-bottom: 0; }
+pre { font: 7.6pt/1.45 'Roboto Mono'; background: #F4F4F4; padding: 2.5mm 3mm; margin: 2mm 0 3.5mm 0;
+  white-space: pre-wrap; color: #333; break-inside: avoid; }
+.eq { font-family: 'Roboto Mono'; font-size: 8pt; margin: 1.5mm 0 2.6mm 6mm; color: #333; }
+
+/* ---------------------------------------------------------------- table of contents */
+.toc { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0; text-align: left; }
+.toc > li { margin-top: 3.2mm; }
+.toc > li > a { font-weight: 500; color: var(--ink); }
+.toc > li > a::after { content: leader(dotted) " " target-counter(attr(href), page); color: var(--accent); font-weight: 700; }
+.toc ul { list-style: none; padding-left: 5mm; margin: 0.6mm 0 0 0; }
+.toc ul li { margin: 0.35mm 0; }
+.toc ul a { color: var(--ink); }
+.toc ul a::after { content: leader(dotted) " " target-counter(attr(href), page); color: var(--ink); }
+.toc a { display: block; }

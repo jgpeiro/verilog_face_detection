@@ -1,0 +1,29 @@
+{
+ "signal": [
+  {
+   "name": "line (vc)",
+   "wave": "2.|3.|4.|5.|2.",
+   "data": [
+    "0",
+    "10",
+    "12",
+    "284",
+    "0"
+   ]
+  },
+  {
+   "name": "LCD_VS",
+   "wave": "0.|1.|..|..|0."
+  },
+  {
+   "name": "active lines",
+   "wave": "0.|..|1.|0.|.."
+  }
+ ],
+ "head": {
+  "text": "one frame: 286 lines = 16.7 ms, 59.9 Hz (sync 10, back porch 2, active 272, front porch 2)"
+ },
+ "config": {
+  "hscale": 1
+ }
+}

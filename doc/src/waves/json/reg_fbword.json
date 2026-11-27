@@ -1,0 +1,41 @@
+{
+ "reg": [
+  {
+   "name": "V / 8",
+   "bits": 6,
+   "attr": "signed",
+   "type": 2
+  },
+  {
+   "name": "U / 8",
+   "bits": 6,
+   "attr": "signed",
+   "type": 2
+  },
+  {
+   "name": "Y bottom-right",
+   "bits": 6,
+   "type": 4
+  },
+  {
+   "name": "Y bottom-left",
+   "bits": 6,
+   "type": 4
+  },
+  {
+   "name": "Y top-right",
+   "bits": 6,
+   "type": 5
+  },
+  {
+   "name": "Y top-left",
+   "bits": 6,
+   "type": 5
+  }
+ ],
+ "config": {
+  "bits": 36,
+  "lanes": 1,
+  "hspace": 860
+ }
+}

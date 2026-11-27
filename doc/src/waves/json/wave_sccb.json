@@ -1,0 +1,41 @@
+{
+ "signal": [
+  {
+   "name": "SCL",
+   "wave": "10.101010101010101010101"
+  },
+  {
+   "name": "SDA",
+   "wave": "10..1...0...........1..."
+  },
+  {},
+  {
+   "name": "phase",
+   "wave": "9.3...............7.5...",
+   "data": [
+    "start",
+    "ID 60",
+    "ack",
+    "reg FF"
+   ]
+  },
+  {
+   "name": "FPGA drives 0",
+   "wave": "01..0...1.........0....."
+  },
+  {
+   "name": "camera ACK",
+   "wave": "0.................1.0..."
+  },
+  {
+   "name": "ack_bad",
+   "wave": "0......................."
+  }
+ ],
+ "config": {
+  "hscale": 1
+ },
+ "head": {
+  "text": "start of an SCCB write: start, device ID 0x60, acknowledge (one column per half SCL period, 10 \u00b5s)"
+ }
+}

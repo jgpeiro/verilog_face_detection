@@ -1,0 +1,29 @@
+{
+ "reg": [
+  {
+   "name": "value",
+   "bits": 8,
+   "type": 4
+  },
+  {
+   "name": "register",
+   "bits": 8,
+   "type": 5
+  },
+  {
+   "name": "cmd",
+   "bits": 2,
+   "type": 2,
+   "attr": [
+    "0 write",
+    "1 wait",
+    "2 end"
+   ]
+  }
+ ],
+ "config": {
+  "bits": 18,
+  "lanes": 1,
+  "hspace": 560
+ }
+}

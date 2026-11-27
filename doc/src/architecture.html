@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tang Primer 20K Image Lab Design and Architecture</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================================================================== cover -->
+<div class="cover">
+  <div class="top"><b>Tang Primer 20K Image Lab</b> Camera effects and face detection on a Gowin FPGA</div>
+  <div class="head">
+  <h1 class="title">Tang Primer 20K Image Lab<br>Design and Architecture</h1>
+  <div class="subtitle">Real-time camera image processing<br>and face detection in Verilog<br>on a Gowin GW2A-18 FPGA</div>
+  </div>
+  <div class="bottom"><b>Tang Primer 20K Image Lab project</b><span class="right">Design document · 27 November 2026</span></div>
+</div>
+
+<!-- ================================================================== about -->
+<div class="front">
+<h1>About this document</h1>
+<p>This document describes the design and the architecture of the <strong>Tang Primer 20K Image Lab</strong>, a Verilog design for the Sipeed Tang Primer 20K core board on its Dock carrier. An OV2640 camera feeds a pipeline of eleven image effects, a frame buffer built from the FPGA's own block RAM and a 480 × 272 RGB LCD with an on-screen panel; alongside, an engine taken from the Tang Nano 4K face lab finds faces with OpenCV's LBP cascade and places dlib's 68 facial landmarks on them. No processor or soft-core is involved. The document is written from the source tree of the project (RTL, generators, testbenches and notes) and follows the layout of a chip datasheet: chapters for the system, the camera interface, the image pipeline, the frame buffer, the LCD output, the face detection, the user interface, the verification and the FPGA implementation.</p>
+<p>Block diagrams are drawn from the RTL. The timing diagrams are not hand drawn: unless the caption says otherwise they are windows of cycle-by-cycle traces of the unmodified RTL, simulated with Icarus Verilog by the project's own testbenches (<code>sim/tb_system.v</code>, <code>sim/tb_sccb.v</code>, <code>sim/tb_face.v</code>) and converted to WaveDrom by <code>doc/src/make_waves.py</code>. Diagrams on a millisecond scale (LCD line and frame, button presses, the face loop) are drawn from the RTL parameters and the simulation's event log. Screenshots of the LCD are frames captured from the simulated LCD pins, reduced to the 5-6-5 bits the Dock wires to the panel.</p>
+<p>Figures for area and timing are those of the open-source FPGA flow (Yosys, nextpnr-himbaechel, Apicula) for the bitstream in <code>bitstreams/</code>. The design runs on the board as an image lab; the face detection is verified in simulation, bit-exact against its Python reference model, and has not yet been run on hardware.</p>
+<table class="plain">
+<tr><td>Project</td><td>Tang Primer 20K Image Lab: src (18 files), sim, tools, open_toolchain, doc</td></tr>
+<tr><td>Target</td><td>Sipeed Tang Primer 20K + Dock (rev 3714), Gowin GW2A-LV18PG256C8/I7</td></tr>
+<tr><td>Peripherals</td><td>OV2640 camera (DVP), 480 × 272 RGB LCD (40-pin), buttons S0–S2, LEDs 2–5</td></tr>
+<tr><td>Clocks</td><td>27 MHz board, 9 MHz LCD, 12 MHz camera XCLK, 36 MHz face engine, camera PCLK</td></tr>
+<tr><td>Models</td><td>OpenCV <code>lbpcascade_frontalface</code>; dlib <code>shape_predictor_68_face_landmarks</code></td></tr>
+<tr><td>Document date</td><td>27 November 2026</td></tr>
+</table>
+<div class="note"><p>dlib's 68-point model is trained on the iBUG 300-W dataset, whose licence allows <strong>non-commercial use only</strong>. The same applies to any bitstream that contains the model ROM.</p></div>
+</div>
+
+<!-- ================================================================== toc -->
+<div class="front">
+<h1>Table of contents</h1>
+<div id="toc"></div>
+</div>
+
+<!-- ================================================================== 1 -->
+<section class="chapter">
+<h1 id="ch-intro">Introduction</h1>
+<p>The Image Lab turns a Tang Primer 20K with its Dock into a small camera computer: the OV2640 picture appears on the LCD through one of eleven effects (edges, blur, emboss, thermal colours, cartoon and others), a split screen compares the original with the effect, and a face detector draws a box and 68 landmarks on every face it finds, on top of any effect. All of it is synchronous logic in five clock domains; the only memory is the FPGA's own block RAM.</p>
+<figure class="narrow" id="f-screen">
+<img src="../img/screen_face.png">
+<figcaption>LCD screen with face detection on, captured from the RTL simulation (camera fed with the face lab's sample photo)</figcaption>
+</figure>
+<p>The design is a port of two earlier Tang Nano 4K projects to the larger GW2A-18: the <em>image lab</em> (HDMI, HyperRAM frame buffer) and the <em>face lab</em>. On the Primer 20K the picture goes to an RGB LCD instead of HDMI, the camera delivers finished RGB565 pixels instead of RAW Bayer data, the frame buffer moves into block RAM and the whole design builds with the open-source toolchain, without vendor IP.</p>
+
+<h2 id="s-summary">Summary</h2>
+<div class="tablewrap" id="t-summary">
+<div class="tcap">The Image Lab at a glance</div>
+<table class="kv">
+<tr><th></th><th>Image Lab</th></tr>
+<tr><td>Camera</td><td>OV2640, RGB565 320 × 240 from its own DSP (register sequence of the esp32-camera driver), about 30 frames/s</td></tr>
+<tr><td>Image effects</td><td>11: colour, grayscale, negative, Gaussian blur, sharpen, Sobel, pencil sketch, threshold, emboss, thermal map, cartoon; split screen</td></tr>
+<tr><td>Frame buffer</td><td>320 × 240, 4:2:0 (6-bit Y per pixel, 6-bit U and V per 2 × 2 block), 38 block RAMs, dual clock</td></tr>
+<tr><td>Display</td><td>480 × 272 RGB LCD, 9 MHz, 59.9 Hz, picture 320 × 240 at 1:1 plus OSD panel</td></tr>
+<tr><td>Face detection</td><td>OpenCV LBP cascade (18 stages, 6 window sizes), dlib 68-point regression trees (67 trees, depth 3); about 10 passes/s</td></tr>
+<tr><td>Status</td><td>camera state, SCCB error count, frame rate, measured frame size, face state and detection rate on the LCD; 4 LEDs</td></tr>
+<tr><td>Clocks</td><td>one rPLL: 9, 12 and 36 MHz from the 27 MHz oscillator; camera PCLK as a fifth domain</td></tr>
+<tr><td>Size (GW2A-18)</td><td>8,727 LUT4 (42 %), 3,112 ALU, 3,508 flip-flops (22 %), 46 of 46 block RAMs, 1 of 2 rPLLs</td></tr>
+<tr><td>Toolchains</td><td>Yosys + nextpnr-himbaechel + Apicula (complete design); Gowin IDE project</td></tr>
+</table>
+</div>
+
+<h2 id="s-system">The system</h2>
+<p>The Primer 20K core board carries the GW2A-18 FPGA and its 27 MHz oscillator; the Dock adds the camera connector, the 40-pin LCD connector, the buttons and the LEDs. <a class="fig" href="#f-system">Figure </a> shows the blocks inside the FPGA. The camera's pixels enter <code>cam_pipeline</code> in the camera's own pixel clock; the processed picture goes through the dual-clock <code>frame_buffer</code> to <code>lcd_out</code>, which runs the LCD timing and composes the picture, the OSD panel and the face overlay. A copy of the camera's brightness goes to <code>face_capture</code>, which builds the detector's 64 × 60 image in <code>face_ram</code> whenever the <code>face_engine</code> asks for one. The engine's results are mirrored into the LCD clock domain and drawn by <code>face_overlay</code>.</p>
+<figure class="panel" id="f-system">
+<img src="../img/system.svg">
+<figcaption>Block diagram of the Image Lab</figcaption>
+</figure>
+
+<h2 id="s-tree">The source tree</h2>
+<div class="tablewrap" id="t-tree">
+<div class="tcap">What is where in the repository</div>
+<table>
+<tr><th>Directory</th><th>Contents</th></tr>
+<tr><td><code>src/</code></td><td>the RTL (18 files), pin and timing constraints. Generated files: <code>osd_rom.v</code>, <code>ov2640_init_rom.v</code>, <code>face_rom.v</code> / <code>face_rom_3blk.v</code></td></tr>
+<tr><td><code>tools/</code></td><td><code>gen_osd.py</code> (font, screen layout, OSD text), <code>gen_cam_rom.py</code> (camera register table), <code>gen_face_rom.py</code> + <code>fetch_models.sh</code> (face model ROM), <code>golden.py</code> (bit-exact model of the face engine), <code>lbp.py</code>, <code>dlib_sp.py</code> (model readers)</td></tr>
+<tr><td><code>sim/</code></td><td>Icarus Verilog testbenches, <code>check_face.py</code>, synthetic camera scene, simulated screens</td></tr>
+<tr><td><code>open_toolchain/</code></td><td><code>build.sh</code> for Yosys / nextpnr / Apicula and its clock constraints</td></tr>
+<tr><td><code>imglab.gprj</code>, <code>impl/</code></td><td>Gowin IDE project and process settings</td></tr>
+<tr><td><code>bitstreams/</code></td><td><code>imglab_primer20k.fs</code></td></tr>
+<tr><td><code>doc/</code></td><td>this document; <code>img/</code> its figures; <code>src/</code> the HTML, the diagram and waveform generators</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="chapter">
+<h1 id="ch-system">System Description</h1>
+<p>This chapter describes the clocks and resets, the clock-domain crossings, the memories and the pins. The camera interface, the picture path and the face detection follow in <a class="chap" href="#ch-camera">Chapter </a> to <a class="chap" href="#ch-face">Chapter </a>.</p>
+
+<h2 id="s-clocks">Clocks and resets</h2>
+<p>The 27 MHz oscillator (ball H11, a global clock pin) drives one rPLL (<a class="fig" href="#f-clocks">Figure </a>). With <code>IDIV_SEL = 2</code>, <code>FBDIV_SEL = 3</code> and <code>ODIV_SEL = 16</code> its VCO runs at 576 MHz and <code>CLKOUT</code> at 36 MHz; <code>CLKOUTD</code> divides by 4 to the 9 MHz LCD pixel clock, which also leaves the chip as the LCD's DCLK, and <code>CLKOUTD3</code> divides by 3 to the 12 MHz camera XCLK. <code>CLKOUT</code> itself clocks the face engine. The fifth clock, the camera's PCLK, comes back from the camera on ball F13; it is not a dedicated clock pin, so the tools route it through general routing into a global clock network.</p>
+<figure class="panel" id="f-clocks">
+<img src="../img/clocks.svg">
+<figcaption>Clock generation and reset synchronisation</figcaption>
+</figure>
+<p>The reset source is the AND of the PLL's <code>LOCK</code> and button S0, which is also the output of the Dock's SGM803 reset supervisor. Each domain has a four-flop shift register (<code>reset_sync</code>): the reset is asserted asynchronously and released synchronously, four clocks of that domain after its source goes high. The board-clock domain is released from <code>LOCK &amp; S0</code>; the LCD, camera and engine domains are released from the board-clock reset, so they always come out of reset after it (<a class="fig" href="#f-reset">Figure </a>). The camera's own RESET pin is held low for 2.4 ms after the board-clock reset and its PWDN pin is held low.</p>
+<figure class="wide" id="f-reset">
+<figcaption>Reset release: four I_clk edges after LOCK, then four clk_lcd edges (RTL simulation of reset_sync, one column per half I_clk period)</figcaption>
+<img src="../img/wave_reset.svg">
+</figure>
+
+<h2 id="s-cdc">Clock-domain crossings</h2>
+<p>The timing constraints declare all clocks asynchronous. Every crossing is made safe without relying on a phase relationship (<a class="fig" href="#f-domains">Figure </a>):</p>
+<ul>
+<li>settings and status values (effect, parameter, colour setup, split, face on, frame rate, sizes, counts) change at most a few times per second; each receiving domain passes them through two flip-flops</li>
+<li>pixels: the frame buffer is a true dual-clock block RAM, written in PCLK and read in the LCD clock (a frame may tear, nothing else)</li>
+<li>detector image: <code>face_ram</code> is a dual-clock block RAM, port A in PCLK, port B in the engine clock; the capture handshake decides who uses the image</li>
+<li>capture handshake: <code>cap_req</code> (engine to camera, three flops) and <code>cap_ack</code> (camera to engine, two flops) form a four-phase handshake</li>
+<li>face results: written into a small distributed RAM in the engine clock and read asynchronously by the LCD domain; a point read while it is rewritten can be wrong for one line</li>
+<li>button and VSYNC inputs: two or three flops before any edge detection</li>
+</ul>
+<figure class="panel" id="f-domains">
+<img src="../img/domains.svg">
+<figcaption>Clock domains and how they exchange data</figcaption>
+</figure>
+
+<h2 id="s-memories">Memories</h2>
+<p>The GW2A-18 has 46 block RAMs of 18 Kbit, and the design uses all of them (<a class="fig" href="#f-bsram">Figure </a>, <a class="tab" href="#t-mem">Table </a>). The frame buffer alone takes 38. To keep the rest within the budget, the two read-only tables that are small enough (the OSD font and the camera register sequence) are kept in logic with a <code>rom_style = "logic"</code> attribute for Yosys and <code>syn_romstyle = "logic"</code> for Gowin synthesis, and the overlay's result mirror is a distributed RAM.</p>
+<figure class="panel" id="f-bsram">
+<img src="../img/bsram.svg">
+<figcaption>Use of the 46 block RAMs</figcaption>
+</figure>
+<div class="tablewrap" id="t-mem">
+<div class="tcap">All memories of the design</div>
+<table>
+<tr><th>Memory</th><th>Module</th><th>Size</th><th>Clocks</th><th class="c">BSRAM</th></tr>
+<tr><td>frame buffer</td><td><code>frame_buffer</code></td><td>19,200 × 36</td><td>write PCLK, read clk_lcd</td><td class="c">38</td></tr>
+<tr><td>face model ROM</td><td><code>face_rom</code></td><td>4,096 × 18</td><td>clk_eng</td><td class="c">4</td></tr>
+<tr><td>face RAM</td><td><code>face_ram</code></td><td>4,096 × 9</td><td>PCLK / clk_eng</td><td class="c">2</td></tr>
+<tr><td>luma line buffer</td><td><code>cam_pipeline</code></td><td>512 × 16</td><td>PCLK</td><td class="c">1</td></tr>
+<tr><td>top-row buffer</td><td><code>frame_buffer</code></td><td>256 × 32</td><td>PCLK</td><td class="c">1</td></tr>
+<tr><td>result mirror</td><td><code>face_overlay</code></td><td>256 × 9</td><td>write clk_eng, read async</td><td class="c">LUT RAM</td></tr>
+<tr><td>OSD font</td><td><code>osd_font_rom</code></td><td>43 characters × 8 rows</td><td>clk_lcd</td><td class="c">logic</td></tr>
+<tr><td>camera register table</td><td><code>ov2640_init_rom</code></td><td>229 × 18</td><td>I_clk</td><td class="c">logic</td></tr>
+</table>
+</div>
+
+<h2 id="s-pins">Pins</h2>
+<p>All pins follow the Dock rev 3714 wiring and Sipeed's own camera-to-LCD example; <a class="tab" href="#t-pins">Table </a> groups them. Buttons S1 and S2 sit on a 1.5 V bank (bank 4, shared with the DDR3), so their I/O standard is LVCMOS15; everything else is LVCMOS33. Four of the pins are dual-purpose configuration pins (R9, N9, T10, C10); the Gowin project releases them with <em>Use SSPI as regular IO</em>, the open flow with <code>gowin_pack --sspi_as_gpio --mspi_as_gpio --cpu_as_gpio</code>.</p>
+<div class="tablewrap" id="t-pins">
+<div class="tcap">Pin groups (src/imglab.cst)</div>
+<table>
+<tr><th>Group</th><th>Signals and balls</th></tr>
+<tr><td>Clock, reset</td><td><code>I_clk</code> H11 (27 MHz); <code>I_rst_n</code> T10 (S0 and the reset supervisor)</td></tr>
+<tr><td>Buttons</td><td><code>I_key1</code> T3 (S1), <code>I_key2</code> T2 (S2), LVCMOS15, active low</td></tr>
+<tr><td>LEDs</td><td><code>O_led_n[3:0]</code> L16, L14, N14, N16 (LED5…LED2), active low</td></tr>
+<tr><td>Camera</td><td>SCL F14, SDA F16 (open drain); VSYNC G15, HREF G14, PCLK F13, XCLK G12, RST L13, PWDN C10; D0–D7 T12, T11, P11, R11, M15, M14, J16, J14</td></tr>
+<tr><td>LCD</td><td>CLK R9, HS A15, VS D14, DE E15, BL E10; R L9 N8 N9 N7 N6; G D11 A11 B11 P7 R7 D10; B B12 C12 B13 A14 B14</td></tr>
+<tr><td>Touch panel</td><td><code>TP_RST_N</code> A12, held low (the touch chip shares the SCCB lines)</td></tr>
+</table>
+</div>
+<div class="note"><p>On the Dock the camera's SCL/SDA lines (F14/F16) also reach the touch connector, the HDMI DDC and the Ethernet PHY's MDC/MDIO, in some cases with SCL and SDA swapped. The design drives them open-drain at 50 kHz and holds the touch controller in reset.</p></div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="chapter">
+<h1 id="ch-camera">Camera Interface</h1>
+<p>The OV2640 is set up over SCCB by <code>ov2640_config</code> after power-up, then streams pixels over its 8-bit DVP port. <code>cam_monitor</code> measures what actually arrives, for the status lines.</p>
+
+<h2 id="s-camcfg">Camera configuration</h2>
+<p>The camera runs in RGB565 at 320 × 240: its DSP demosaics, white-balances, exposes and scales the sensor image, and the FPGA receives finished colour pixels, two bytes each. The register sequence is the one of Espressif's esp32-camera driver (<code>reset()</code>, <code>set_pixformat(RGB565)</code>, <code>set_framesize(QVGA)</code>), transcribed by <code>tools/gen_cam_rom.py</code> and checked entry by entry against the driver's source (<a class="tab" href="#t-camseq">Table </a>). The sensor runs in its CIF mode (400 × 296) and the DSP's zoom scales that to 320 × 240. With a 12 MHz XCLK, <code>CLKRC = 0x81</code> (doubler on, divide by 2) gives a 12 MHz internal clock.</p>
+<div class="tablewrap" id="t-camseq">
+<div class="tcap">The camera register sequence (229 table entries, 225 SCCB writes)</div>
+<table>
+<tr><th>Step</th><th class="c">Writes</th><th>What it does</th></tr>
+<tr><td>soft reset</td><td class="c">2</td><td>bank 1, <code>COM7 = 0x80</code>, then 10 ms</td></tr>
+<tr><td>CIF base table</td><td class="c">157</td><td>sensor timing, AEC/AGC, gamma, colour matrix, lens and DSP setup (<code>ov2640_settings_cif</code>)</td></tr>
+<tr><td>RGB565</td><td class="c">6</td><td>DVP reset, <code>IMAGE_MODE = 0x08</code>, 10 ms</td></tr>
+<tr><td>window</td><td class="c">57</td><td>DSP bypass, CIF sensor window, zoom output <code>ZMOW/ZMOH</code> = 320/240, <code>CLKRC</code>, <code>R_DVP_SP = 0x88</code>, DSP on, 10 ms</td></tr>
+<tr><td>RGB565 again</td><td class="c">6</td><td>required after a size change</td></tr>
+</table>
+</div>
+<p>Each table entry is an 18-bit word (<a class="fig" href="#f-camrom">Figure </a>): a command (write, wait about 10 ms, end), the register and the value. Picture orientation (<code>HFLIP</code>, <code>VFLIP</code>), the internal clock and any other register are edited in the generator, not in the Verilog.</p>
+<figure id="f-camrom">
+<img src="../img/reg_camrom.svg" style="width:70%">
+<figcaption>Camera table entry</figcaption>
+</figure>
+
+<h2 id="s-sccb">SCCB master</h2>
+<p><code>ov2640_config</code> runs on the 27 MHz board clock. After a 50 ms power-up wait it fetches table entries and sends each write as a three-phase SCCB transmission of 27 bits: device ID <code>0x60</code>, register, value, each followed by an acknowledge bit (<a class="fig" href="#f-sccbfsm">Figure </a>). SCL runs at 50 kHz, in four quarter-bit phases of 135 clocks; both lines are open drain, driven low or released, with the pad pull-ups enabled.</p>
+<figure class="panel" id="f-sccbfsm">
+<img src="../img/sccb_fsm.svg">
+<figcaption>States of the SCCB master</figcaption>
+</figure>
+<p>In the third quarter of every acknowledge bit, with SCL high, the master samples SDA through a two-flop synchroniser. If the camera did not pull it low, the write is marked bad and is sent again after the 100 µs gap, up to twice. A write that fails three times increments <code>err_count</code>, shown on the LCD as <code>SCCB ERRORS nnn</code>. The soft-reset write is never checked, because the camera may reset before it acknowledges. <a class="fig" href="#f-sccb">Figure </a> shows the start of the first write as the RTL drives it against the testbench's camera model.</p>
+<figure class="wide" id="f-sccb">
+<figcaption>Start condition, device ID 0x60 and the camera's acknowledge (RTL simulation of tb_sccb.v)</figcaption>
+<img src="../img/wave_sccb.svg">
+</figure>
+
+<h2 id="s-dvp">DVP capture and byte pairing</h2>
+<p>The camera sends one byte per PCLK while HREF is high: the high byte of each pixel first (<a class="fig" href="#f-rgb565">Figure </a>). Stage 0 of <code>cam_pipeline</code> registers the data and counts bytes in the line (<code>x0</code>) and lines in the frame (<code>y0</code>, reset on either edge of VSYNC, so the VSYNC polarity does not matter). Stage 1 keeps the previous byte and, on every odd byte, forms the 16-bit pixel; stage 3 expands it to 8 bits per channel by repeating the top bits and computes the luma <code>Y = (R + 2G + B) / 4</code> that the filters and the face detector use (<a class="fig" href="#f-dvp">Figure </a>).</p>
+<figure id="f-rgb565">
+<img src="../img/reg_rgb565.svg" style="width:68%">
+<figcaption>RGB565 pixel as two DVP bytes: bits 15..8 first</figcaption>
+</figure>
+<figure class="wide" id="f-dvp">
+<figcaption>Start of camera line 5: bytes to RGB565 pixels to luma (RTL simulation, camera model sending the synthetic test scene)</figcaption>
+<img src="../img/wave_dvp.svg">
+</figure>
+<p>The colour setup (<a class="fig" href="#f-colorcfg">Figure </a>) can swap the byte order and red with blue, in case a camera module sends them the other way round. A wrong byte order is easy to recognise: the picture turns into noisy false colours.</p>
+<figure id="f-colorcfg">
+<img src="../img/reg_colorcfg.svg" style="width:45%">
+<figcaption>Colour setup bits (S1 in effect 0)</figcaption>
+</figure>
+
+<h2 id="s-monitor">Camera monitor</h2>
+<p><code>cam_pipeline</code> also counts the PCLKs with HREF high per line and the lines per frame. <code>cam_monitor</code> brings both into the board clock, counts VSYNC edges and face-detection passes per second, flags missing video (no VSYNC edge for 0.6 s) and converts the numbers to BCD for the LCD, e.g. <code>30 FPS 320X240</code>. Any other size means the camera is not in the expected mode; this is how the problem in <a class="chap" href="#s-review-raw">Chapter </a> (item 1) was found.</p>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="chapter">
+<h1 id="ch-pipeline">Image Pipeline</h1>
+<p><code>cam_pipeline</code> turns the camera's pixels into the processed picture, one stage per clock, in the camera's PCLK domain and without a frame store.</p>
+
+<h2 id="s-pipe-overview">Overview</h2>
+<figure class="panel" id="f-pipeline">
+<img src="../img/pipeline.svg">
+<figcaption>Stages of cam_pipeline</figcaption>
+</figure>
+<p>Bytes arrive at one per clock, so a pixel is complete at most every second clock. From stage 3 on, every stage carries a valid flag; the luma line buffer is written and the 3 × 3 window shifts only on valid pixels, while the arithmetic stages simply compute every clock. VSYNC and the frame-start detection travel alongside without gating, so a frame boundary never gets stuck in the pipeline (<a class="fig" href="#f-pipe">Figure </a>).</p>
+<figure class="wide" id="f-pipe">
+<figcaption>Valid pixels through stages 3 to 8 at the start of a line; x6 is the newest column of the 3 × 3 window (RTL simulation)</figcaption>
+<img src="../img/wave_pipe.svg">
+</figure>
+
+<h2 id="s-awb">White balance</h2>
+<p>The camera's DSP already white-balances, so the FPGA's own gray-world white balance is off by default and can be switched on with the colour setup. It multiplies R and B by gains in Q2.6 format (64 = 1.0) in stage 4. On a sparse grid of every fourth pixel and every fourth line (about 4,800 samples per frame) it accumulates <code>R − G</code> and <code>B − G</code>; at each VSYNC edge it moves each gain by 4 steps if the average imbalance is above about 15 levels, by 1 step above about 3 levels, and otherwise leaves it. While it is switched off the gains rest at 1.0, so switching it on starts from neutral.</p>
+
+<h2 id="s-window">Line buffer and 3 × 3 window</h2>
+<p>Stage 5 reads the luma of the two previous lines from a 512 × 16 block RAM, one 16-bit word per column holding <code>{luma(y−1), luma(y−2)}</code>, and writes back <code>{luma(y), luma(y−1)}</code> one clock later. Stage 6 shifts the three rows into a 3 × 3 window (<code>t0..t2</code>, <code>m0..m2</code>, <code>d0..d2</code>, centre <code>m1</code>) and delays the colour pixel by two columns so that it lines up with the window's centre column. The output picture is therefore shifted by one pixel and one line; the first three columns and rows, whose window would contain stale data, are blanked.</p>
+
+<h2 id="s-effects">Effects</h2>
+<p>Stage 7 computes all filters every clock; stage 8 selects one with the effect number and applies the split screen (<a class="tab" href="#t-effects">Table </a>). <a class="fig" href="#f-effects">Figure </a> shows every effect on the simulated LCD.</p>
+<div class="tablewrap" id="t-effects">
+<div class="tcap">The eleven effects; p = parameter 0..7 (shown as 1..8)</div>
+<table>
+<tr><th class="c">#</th><th>Effect</th><th>Computation</th></tr>
+<tr><td class="c">0</td><td>colour camera</td><td>camera RGB (optionally white-balanced)</td></tr>
+<tr><td class="c">1</td><td>grayscale</td><td>centre luma <code>m1</code></td></tr>
+<tr><td class="c">2</td><td>negative</td><td><code>~RGB</code></td></tr>
+<tr><td class="c">3</td><td>Gaussian blur</td><td>1-2-1 kernel: weighted sum / 16</td></tr>
+<tr><td class="c">4</td><td>sharpen</td><td><code>5·m1 − t1 − m0 − m2 − d1</code>, clamped</td></tr>
+<tr><td class="c">5</td><td>Sobel edges</td><td><code>(|gx| + |gy|) · (p + 1) / 4</code>, clamped</td></tr>
+<tr><td class="c">6</td><td>pencil sketch</td><td>inverted Sobel</td></tr>
+<tr><td class="c">7</td><td>threshold</td><td>white if <code>m1 &gt; 32·p + 16</code></td></tr>
+<tr><td class="c">8</td><td>emboss</td><td>(lower-right − upper-left neighbours) / 2 + 128</td></tr>
+<tr><td class="c">9</td><td>thermal map</td><td>luma to blue, cyan, green, yellow, red</td></tr>
+<tr><td class="c">10</td><td>cartoon</td><td>colour posterised to 2 bits; black where Sobel &gt; <code>32·(7 − p) + 32</code></td></tr>
+</table>
+</div>
+<figure class="wide" id="f-effects">
+<figcaption>All effects and the split screen on the LCD, from the RTL simulation of the whole picture path (synthetic test scene)</figcaption>
+<img src="../img/screen_effects.png">
+</figure>
+
+<h2 id="s-split">Split screen</h2>
+<p>With the split screen on, columns left of the middle show the colour picture and columns right of it the effect, separated by a white line at x = 160. The split is applied after the effect mux, so it works with every effect.</p>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="chapter">
+<h1 id="ch-fb">Frame Buffer</h1>
+<p>The camera and the LCD run on different clocks and at different frame rates, so the picture is stored once in a frame buffer. It lives in the FPGA's block RAM, in a compressed form.</p>
+
+<h2 id="s-fb-why">Why 4:2:0</h2>
+<p>320 × 240 pixels at 16 bits would need 1.2 Mbit; the GW2A-18 has 828 Kbit of block RAM in total. The frame buffer therefore stores the picture like a video codec does: brightness at full resolution and colour at a quarter of it (4:2:0), in 691 Kbit. Six bits of luma per pixel match the LCD's six green bits; a 2 × 2 ordered dither (offsets 0, 2, 3, 1) makes the 6-bit value exact on average.</p>
+
+<h2 id="s-fb-format">Colour transform and word format</h2>
+<p>The colour transform is the integer one of JPEG 2000, which needs no multipliers and is exactly reversible before quantisation:</p>
+<div class="eq">Y = (R + 2G + B) / 4 &nbsp;&nbsp; U = B − G &nbsp;&nbsp; V = R − G<br>G = Y − (U + V) / 4 &nbsp;&nbsp; R = V + G &nbsp;&nbsp; B = U + G</div>
+<p>Each 2 × 2 block of pixels becomes one 36-bit word (<a class="fig" href="#f-fbword">Figure </a>): four 6-bit luma values and the block's average U and V divided by 8, signed 6-bit. 160 × 120 words fill 38 block RAMs in 512 × 36 configuration. A gray picture has U = V = 0 and comes back exactly gray.</p>
+<figure class="wide" id="f-fbword">
+<figcaption>Frame buffer word: one 2 × 2 pixel block</figcaption>
+<img src="../img/reg_fbword.svg">
+</figure>
+
+<h2 id="s-fb-write">Write path</h2>
+<p>Pixels arrive in raster order, but a block word needs two lines. Stage A computes Y, U and V of each pixel; stage B pairs horizontal neighbours. On even lines the pair's two luma values and its U and V sums are parked in a 160-entry top-row buffer; on odd lines the buffer entry is read when the left pixel of the pair arrives, and when the right pixel arrives the complete block word is written to address <code>(y/2)·160 + x/2</code> (<a class="fig" href="#f-fbpath">Figure </a>, <a class="fig" href="#f-fbwrite">Figure </a>).</p>
+<figure class="panel" id="f-fbpath">
+<img src="../img/framebuffer.svg">
+<figcaption>Frame buffer data path</figcaption>
+</figure>
+<figure class="wide" id="f-fbwrite">
+<figcaption>Odd line: every second pixel completes a block; lbq is the parked top row, fb_wd the word written to fb_wa (RTL simulation)</figcaption>
+<img src="../img/wave_fbwrite.svg">
+</figure>
+
+<h2 id="s-fb-read">Read path</h2>
+<p>The LCD side reads by coordinates: <code>r_en</code>, <code>r_x</code>, <code>r_y</code> in one clock, the address is formed combinationally and registered by the block RAM, and one clock later the decoder picks the quadrant's luma, applies the inverse transform and clamps to 0..255. The RGB888 result is valid two clocks after the request (<a class="fig" href="#f-lcdpix">Figure </a>). The buffer is single: when the camera writes a frame while the LCD shows it, fast motion can show a tear line.</p>
+
+<h2 id="s-fb-quality">Quality</h2>
+<p>Comparing the pipeline's output with what comes back out of the frame buffer in the same simulation gives 42.8 dB PSNR for the luma and 33.0 dB for RGB; the RGB figure is limited by the one-pixel colour edges of the synthetic test chart, which 4:2:0 cannot keep (<a class="fig" href="#f-fbq">Figure </a>).</p>
+<figure id="f-fbq">
+<img src="../img/fb_before_after.png">
+<figcaption>Left: pipeline output; right: the same picture after the frame buffer (RTL simulation)</figcaption>
+</figure>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="chapter">
+<h1 id="ch-lcd">LCD Output and OSD</h1>
+<p><code>lcd_out</code> generates the LCD timing, reads the picture from the frame buffer, draws the on-screen panel and the face overlay, and drives the LCD pins with 5-6-5 bits.</p>
+
+<h2 id="s-lcdtiming">Timing</h2>
+<p>The timing is the one Sipeed uses for its 4.3-inch 480 × 272 panel on the Dock (<a class="tab" href="#t-lcdtiming">Table </a>). HSYNC and VSYNC are active low and DE marks the active area; most panels of this size work in DE mode and ignore the sync pulses. Data changes on the rising edge of the 9 MHz clock, which also drives the DCLK pin, and the panel samples it half a period later.</p>
+<div class="tablewrap" id="t-lcdtiming">
+<div class="tcap">LCD timing parameters (lcd_out.v)</div>
+<table>
+<tr><th>Parameter</th><th class="r">Horizontal (clocks)</th><th class="r">Vertical (lines)</th></tr>
+<tr><td>sync pulse</td><td class="r">41</td><td class="r">10</td></tr>
+<tr><td>back porch</td><td class="r">2</td><td class="r">2</td></tr>
+<tr><td>active</td><td class="r">480</td><td class="r">272</td></tr>
+<tr><td>front porch</td><td class="r">2</td><td class="r">2</td></tr>
+<tr><td>total</td><td class="r">525 (58.3 µs)</td><td class="r">286 (16.7 ms, 59.9 Hz)</td></tr>
+</table>
+</div>
+<figure id="f-lcdline">
+<img src="../img/wave_lcdline.svg">
+<figcaption>One LCD line (drawn from the RTL parameters)</figcaption>
+</figure>
+<figure id="f-lcdframe">
+<img src="../img/wave_lcdframe.svg">
+<figcaption>One LCD frame (drawn from the RTL parameters)</figcaption>
+</figure>
+
+<h2 id="s-layout">Screen layout</h2>
+<p>The 320 × 240 picture sits at (4, 4) inside a two-pixel frame, the effect name is written under it in a double-size font, and the panel on the right (from x = 330, text from x = 334) shows the title, the current settings, the key hints, the face state and the camera status (<a class="fig" href="#f-layout">Figure </a>). While face detection is on, the strips of the picture that the detector does not see are dimmed to half brightness.</p>
+<figure class="panel" id="f-layout">
+<img src="../img/layout.svg">
+<figcaption>Screen layout, 480 × 272 pixels</figcaption>
+</figure>
+
+<h2 id="s-lcdpipe">Output pipeline</h2>
+<p>Every pixel passes five registered stages: <strong>t0</strong> timing counters and the frame-buffer request; <strong>t1</strong> the text cell (<code>osd_layout</code>) and the face overlay; <strong>t2</strong> the character code and colour (<code>osd_text</code>); <strong>t3</strong> the glyph row (<code>osd_font_rom</code>) and the frame-buffer data, which arrives with the same two-clock latency; <strong>t4</strong> the output mux and the pins. The mux priority is: blanking, landmark dot, face box, picture (dimmed in the side strips), text, picture frame, panel, background (<a class="fig" href="#f-lcdpix">Figure </a>).</p>
+<figure class="wide" id="f-lcdpix">
+<figcaption>Start of the picture on LCD line 50: request at t0, data at t2, picture pixels from t4 on, after the background and frame colours (RTL simulation)</figcaption>
+<img src="../img/wave_lcdpix.svg">
+</figure>
+
+<h2 id="s-osd">On-screen text</h2>
+<p><code>tools/gen_osd.py</code> generates <code>src/osd_rom.v</code> from a table of 15 text lines (position, size, colour) and their contents: a font of 43 characters in 8 × 8 cells (5 × 7 glyphs), a layout module that maps (x, y) to line, character index and glyph column and row, and a text module that returns the character code and colour of each cell from the current settings. Static lines are constant tables; dynamic lines (effect name, parameter, colour setup, split, face state, camera status, frame rate and size) select their characters from the settings, with numbers as BCD digits. <a class="fig" href="#f-osd">Figure </a> follows the letter T of the title through the stages.</p>
+<figure class="wide" id="f-osd">
+<figcaption>OSD text path on LCD line 8: character index at t1, code at t2, glyph row at t3, one lit pixel out (RTL simulation)</figcaption>
+<img src="../img/wave_osd.svg">
+</figure>
+
+<h2 id="s-status">Status lines</h2>
+<div class="tablewrap" id="t-status">
+<div class="tcap">Status lines of the panel</div>
+<table>
+<tr><th>Line</th><th>Meaning</th></tr>
+<tr><td><code>CAMERA SETUP...</code></td><td>register writes in progress (about 0.3 s after reset)</td></tr>
+<tr><td><code>CAMERA OK</code></td><td>all writes acknowledged and VSYNC edges arriving</td></tr>
+<tr><td><code>SCCB ERRORS nnn</code></td><td>nnn writes not acknowledged after two retries</td></tr>
+<tr><td><code>CAMERA NO VIDEO</code></td><td>configured, but no VSYNC within 0.6 s</td></tr>
+<tr><td><code>30 FPS  320X240</code></td><td>measured frame rate, pixels per line and lines per frame</td></tr>
+<tr><td><code>FACE FOUND 12/S</code></td><td>face state and detection passes per second (<code>NO FACE</code>, <code>FACE DETECT OFF</code>)</td></tr>
+</table>
+</div>
+<figure class="half" id="f-sccberr">
+<img src="../img/screen_sccb_errors.png">
+<figcaption>Status lines with SCCB errors reported (simulation with a forced error count)</figcaption>
+</figure>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="chapter">
+<h1 id="ch-face">Face Detection</h1>
+<p>The face detection is the engine of the Tang Nano 4K face lab, unchanged except that it no longer configures the camera and runs at 36 MHz. Two parts are new for this design: the camera-side downscaler and the overlay on the LCD.</p>
+
+<h2 id="s-face-overview">Overview</h2>
+<p>The engine works in a loop (<a class="fig" href="#f-facearch">Figure </a>): it asks <code>face_capture</code> for a frame, waits for the acknowledge, runs the LBP detector on the 64 × 60 image, runs the landmark trees on the face box if a face was found, writes the results and starts again. <a class="fig" href="#f-faceloop">Figure </a> shows one pass with the times measured in the system simulation.</p>
+<figure class="panel" id="f-facearch">
+<img src="../img/face_arch.svg">
+<figcaption>Face detection blocks and their clock domains</figcaption>
+</figure>
+<figure class="wide" id="f-faceloop">
+<figcaption>One detection pass (schematic built from the event log of the tb_face.v simulation)</figcaption>
+<img src="../img/wave_faceloop.svg">
+</figure>
+<p>A face that is not found again is kept for three passes before the overlay disappears, and successive boxes are averaged with the new one to reduce jitter. While face detection is switched off the engine stops requesting frames and the overlay is hidden.</p>
+
+<h2 id="s-capture">Capture and downscaling</h2>
+<p>The detector's view is the central 256 × 240 of the 320 × 240 picture, reduced in 4 × 4 blocks to 64 × 60. Each detector pixel is the sum over four lines of (four-pixel sum / 8), a 9-bit value of about twice the mean luma, the same scale the 4K face lab used with 8 × 8 blocks of a 640 × 480 frame. Because pixels arrive line by line, each block row is added to the RAM with a read-modify-write on port A: a read slot, then a write slot with <code>ram_q + sum</code>, or the plain sum on the first line of a block (<a class="fig" href="#f-rmw">Figure </a>). A four-pixel group spans eight clocks, so the two slots always fit.</p>
+<figure class="wide" id="f-rmw">
+<figcaption>Read-modify-write of one detector pixel on camera line 1 (RTL simulation of tb_face.v)</figcaption>
+<img src="../img/wave_rmw.svg">
+</figure>
+<p>On <code>cap_req</code> the capture block arms, waits for the first pixel of a new frame, captures the whole frame and raises <code>cap_ack</code> after the last group has been written; it drops <code>cap_ack</code> when the engine drops <code>cap_req</code>.</p>
+
+<h2 id="s-faceram">Face RAM</h2>
+<p><code>face_ram</code> is a 4096 × 9 true dual-port RAM with one clock per port (<a class="fig" href="#f-faceram">Figure </a>). Both ports use the "no change" read mode: read data holds during a write, which is the form both Yosys and Gowin synthesis map to two block RAMs.</p>
+<figure class="panel" id="f-faceram">
+<img src="../img/face_ram_map.svg">
+<figcaption>face_ram address map</figcaption>
+</figure>
+<figure id="f-flags">
+<img src="../img/reg_flags.svg" style="width:45%">
+<figcaption>Flags word at address 3980</figcaption>
+</figure>
+
+<h2 id="s-facerom">Model ROM</h2>
+<p><code>tools/gen_face_rom.py</code> extracts both models, quantises them and packs them with a header into 4,092 of the 4,096 words of <code>face_rom</code> (<a class="fig" href="#f-facerom">Figure </a>). It still contains the 4K face lab's camera table, which this design ignores; <code>face_rom_3blk.v</code> is a smaller variant with 22 instead of 67 trees for builds that run out of block RAM.</p>
+<figure class="panel" id="f-facerom">
+<img src="../img/face_rom_map.svg">
+<figcaption>face_rom map (addresses from the ROM header)</figcaption>
+</figure>
+
+<h2 id="s-lbp">LBP detector</h2>
+<p>The detector evaluates OpenCV's frontal-face LBP cascade, first 18 of its 20 stages, on windows of 24 to 54 pixels in steps of 2 (<a class="fig" href="#f-lbp">Figure </a>). Instead of an image pyramid it scales the feature rectangles by <code>m/4</code> (m = 4..9), and instead of an integral image it sums every block pixel by pixel from the RAM, one pixel per clock. Each weak classifier's 32-bit header is spread over bits 17..16 of its 16 ROM words, whose bits 15..0 hold the 256-bit lookup table (<a class="fig" href="#f-lbphdr">Figure </a>).</p>
+<figure class="panel" id="f-lbp">
+<img src="../img/lbp.svg">
+<figcaption>Multi-block LBP feature and the scan</figcaption>
+</figure>
+<figure class="wide" id="f-lbphdr">
+<figcaption>Weak classifier header: leaf values in 1/64 units and the feature rectangle</figcaption>
+<img src="../img/reg_lbphdr.svg">
+</figure>
+<p>Most windows are rejected in the first stages. Accepted windows (up to 32) are stored in the RAM with their score; the best one and all windows whose centre lies within half a window of it are averaged by a restoring divider into the face box, in Q4 fixed point. At least two hits are required. <a class="fig" href="#f-detsum">Figure </a> shows the block-sum loop: centre block first, then the eight neighbours in OpenCV's bit order.</p>
+<figure class="wide" id="f-detsum">
+<figcaption>Block sums of the first feature: one pixel per clock, bacc restarts with every block (RTL simulation)</figcaption>
+<img src="../img/wave_detsum.svg">
+</figure>
+
+<h2 id="s-ert">Landmark trees</h2>
+<p>The landmarks come from the first cascade of dlib's predictor, in which the current shape is still the mean shape. Every feature pixel therefore sits at a fixed position inside the face rectangle, <code>p = origin + position · size</code>, and no similarity transform is needed. Each of the 67 trees (depth 3) compares two pixels per node (<code>v1 − v2 &gt; threshold</code>) and ends in a leaf of three PCA coefficients; the 68 points follow as <code>shape = mean + Σ α<sub>k</sub> · basis<sub>k</sub></code>, converted to camera-crop pixels with one shared 18 × 18 multiplier (<a class="fig" href="#f-ert">Figure </a>).</p>
+<figure class="wide" id="f-ert">
+<figcaption>One tree node: two feature positions scaled to pixels, two RAM reads, compare (RTL simulation)</figcaption>
+<img src="../img/wave_ertnode.svg">
+</figure>
+
+<h2 id="s-overlay">Overlay</h2>
+<p>The engine writes its 141 result words into <code>face_ram</code>; the same writes go into a 256 × 9 distributed RAM inside <code>face_overlay</code>. During every LCD line the overlay reads the box, the flags and all 68 points (one per clock, about 145 clocks) and puts the points that touch the next line into a 16-entry list; at the start of the next line the list is swapped in (<a class="fig" href="#f-ovlscan">Figure </a>). While the line is drawn, a list entry equal to the current x starts a three-pixel dot, and the box edges are two pixels wide (<a class="fig" href="#f-ovldot">Figure </a>). Points are converted from camera-crop pixels to the screen as <code>(36 + x/2, 4 + y/2)</code>.</p>
+<figure id="f-ovlscan">
+<img src="../img/wave_ovlscan.svg" style="width:68%">
+<figcaption>Point scan at the start of an LCD line (RTL simulation of tb_face.v)</figcaption>
+</figure>
+<figure id="f-ovldot">
+<img src="../img/wave_ovldot.svg" style="width:62%">
+<figcaption>A landmark dot: three pixels from the list entry 81 (RTL simulation)</figcaption>
+</figure>
+
+<h2 id="s-accuracy">Accuracy and speed</h2>
+<div class="tablewrap" id="t-accuracy">
+<div class="tcap">Accuracy, measured in the 4K face lab with the same models and ROM; speed in this design</div>
+<table>
+<tr><th>Measure</th><th>Result</th></tr>
+<tr><td>faces found</td><td>85 % (168 of 198 camera-like test frames)</td></tr>
+<tr><td>false alarms</td><td>none in 84 face-free frames</td></tr>
+<tr><td>landmark error (of the eye distance)</td><td>0.12 mean, 0.10 median (full dlib on the same 64 × 60 images: 0.02)</td></tr>
+<tr><td>detector time</td><td>59.5 ms at 36 MHz for the sample photo (46 ms of pixel reads)</td></tr>
+<tr><td>trees and results</td><td>about 0.25 ms</td></tr>
+<tr><td>detection passes</td><td>about 10 per second, shown on the LCD</td></tr>
+</table>
+</div>
+<p>The face should fill 40–90 % of the picture height, face the camera and stay inside the undimmed centre. The landmarks follow position, size and small tilts and roughly track eyes and mouth; they are coarse.</p>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="chapter">
+<h1 id="ch-ui">User Interface</h1>
+<h2 id="s-buttons">Buttons</h2>
+<p><code>ui_control</code> runs on the board clock. Each button is synchronised and debounced: the level must differ from the debounced state for 20 consecutive milliseconds before it is accepted. A release before 700 ms gives a short press; reaching 700 ms gives a long press at once, and no short press on release (<a class="fig" href="#f-key">Figure </a>, <a class="tab" href="#t-buttons">Table </a>).</p>
+<figure class="wide" id="f-key">
+<figcaption>Debouncing, short press and long press (drawn from the key_press logic)</figcaption>
+<img src="../img/wave_key.svg">
+</figure>
+<div class="tablewrap" id="t-buttons">
+<div class="tcap">Buttons (names as printed on the Dock)</div>
+<table>
+<tr><th>Button</th><th>Short press</th><th>Hold 0.7 s</th></tr>
+<tr><td>S2 (T2)</td><td>next effect</td><td>split screen on / off</td></tr>
+<tr><td>S1 (T3)</td><td>next parameter; in effect 0 next colour setup</td><td>face detection on / off</td></tr>
+<tr><td>S0 (T10)</td><td colspan="2">reset: restores all defaults (effect 0, parameter 4, camera byte order, FPGA white balance off, face detection on)</td></tr>
+</table>
+</div>
+<h2 id="s-leds">LEDs</h2>
+<div class="tablewrap" id="t-leds">
+<div class="tcap">LEDs (active low)</div>
+<table>
+<tr><th>LED</th><th>Ball</th><th>Meaning</th></tr>
+<tr><td>LED2</td><td>N16</td><td>slow blink: running; steady: writing camera registers; fast blink: SCCB errors</td></tr>
+<tr><td>LED3</td><td>N14</td><td>toggles every 8 camera frames (video arriving)</td></tr>
+<tr><td>LED4</td><td>L14</td><td>SCCB errors</td></tr>
+<tr><td>LED5</td><td>L16</td><td>face found</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="chapter">
+<h1 id="ch-verif">Verification</h1>
+<p>The design is verified in simulation with Icarus Verilog, linted with Verilator and, for the face engine, compared bit for bit against a Python model.</p>
+<h2 id="s-benches">Test benches</h2>
+<div class="tablewrap" id="t-benches">
+<div class="tcap">Test benches and checks (sim/)</div>
+<table>
+<tr><th>Bench</th><th>What</th><th>Result</th></tr>
+<tr><td><code>tb_system.v</code></td><td>camera model (RGB565 frames) → pipeline → frame buffer → LCD timing and OSD; one full LCD frame per run</td><td>320 × 240 pixels per camera frame, 480 × 272 per LCD frame, all effects and options as screens</td></tr>
+<tr><td><code>tb_cam_pipeline.v</code></td><td>pipeline only, any number of frames</td><td>reference for the frame-buffer comparison (42.8 dB luma)</td></tr>
+<tr><td><code>tb_sccb.v</code></td><td>SCCB master against a camera model that decodes every write; options for missing ACKs</td><td>225 writes, 0 mismatches; 7th-write NACKs retried with 0 errors; no camera: 224 errors</td></tr>
+<tr><td><code>check_face.py</code> + <code>tb_engine.v</code></td><td>any photo: Python model and RTL engine on the same 64 × 60 image</td><td>box, hits and all 68 points identical</td></tr>
+<tr><td><code>check_face.py --system</code> + <code>tb_face.v</code></td><td>camera bytes → pipeline → capture → engine → overlay → LCD</td><td>captured image and results identical to the model; LCD screen</td></tr>
+<tr><td>Verilator</td><td><code>--lint-only -Wall</code> on the whole design</td><td>clean (intentional width extensions waived)</td></tr>
+</table>
+</div>
+<h2 id="s-model">Reference model</h2>
+<p><code>tools/golden.py</code> is an integer model of the face engine that reads the same ROM words as the hardware, so it also checks the ROM packing. <code>luma565()</code> and <code>downscale320()</code> model the camera side of this design. For the sample photo the model and the RTL agree on the face box (64, 168, 432 in Q4), the hits and all 136 coordinates; for a face-free picture both find nothing (<a class="fig" href="#f-check">Figure </a>).</p>
+<figure class="small" id="f-check">
+<img src="../img/face_check_preview.png">
+<figcaption>Preview written by check_face.py: the detector's view, the face box and the 68 points from the model</figcaption>
+</figure>
+<h2 id="s-screens">Screens</h2>
+<p>The colour setup is checked by feeding the camera model's bytes in the wrong order: the picture breaks up into false colours, as on a board whose camera sends little-endian pixels (<a class="fig" href="#f-byteswap">Figure </a>).</p>
+<figure class="small2" id="f-byteswap">
+<img src="../img/screen_byteswap.png">
+<figcaption>Colour setup with the byte order swapped (simulation)</figcaption>
+</figure>
+<p>Every screen in this document is a frame of the simulated LCD pins: <code>tb_system.v</code> runs the camera model, the pipeline, the frame buffer and <code>lcd_out</code> together and writes the 480 × 272 RGB values of one LCD frame, which <code>sim/hex2png.py</code> turns into a picture. The run is repeated for every effect, for the split screen (<a class="fig" href="#f-splitscr">Figure </a>), for the swapped byte order and with a forced SCCB error count; the face screen of <a class="fig" href="#f-screen">Figure </a> comes from <code>tb_face.v</code>, which adds the face engine.</p>
+<figure class="small2" id="f-splitscr">
+<img src="../img/screen_split.png">
+<figcaption>Split screen with Sobel edges: colour on the left, effect on the right (simulation)</figcaption>
+</figure>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="chapter">
+<h1 id="ch-fpga">FPGA Implementation</h1>
+<h2 id="s-area">Area</h2>
+<div class="tablewrap" id="t-area">
+<div class="tcap">Resources on the GW2A-LV18PG256C8/I7 (open-source flow)</div>
+<table>
+<tr><th>Resource</th><th class="r">Used</th><th class="r">Available</th><th class="r">%</th></tr>
+<tr><td>LUT4</td><td class="r">8,727</td><td class="r">20,736</td><td class="r">42</td></tr>
+<tr><td>ALU (carry cells)</td><td class="r">3,112</td><td class="r">15,552</td><td class="r">20</td></tr>
+<tr><td>Flip-flops</td><td class="r">3,508</td><td class="r">15,552</td><td class="r">22</td></tr>
+<tr><td>Block RAM (18 Kbit)</td><td class="r">46</td><td class="r">46</td><td class="r">100</td></tr>
+<tr><td>rPLL</td><td class="r">1</td><td class="r">2</td><td class="r">50</td></tr>
+</table>
+</div>
+<p>Block RAM is the limiting resource; logic is less than half used. If the Gowin IDE places memories differently and reports too many block RAMs, replacing <code>face_rom.v</code> with <code>face_rom_3blk.v</code> frees one.</p>
+<h2 id="s-timing">Timing</h2>
+<div class="tablewrap" id="t-timing">
+<div class="tcap">Maximum frequency after routing (nextpnr)</div>
+<table>
+<tr><th>Clock</th><th class="r">Maximum</th><th class="r">Used</th></tr>
+<tr><td>camera PCLK (pipeline, frame buffer write, capture)</td><td class="r">151 MHz</td><td class="r">≈ 24 MHz (constrained at 40)</td></tr>
+<tr><td>clk_eng (face engine)</td><td class="r">111 MHz</td><td class="r">36 MHz</td></tr>
+<tr><td>clk_lcd (LCD, OSD, overlay)</td><td class="r">101 MHz</td><td class="r">9 MHz</td></tr>
+<tr><td>I_clk (UI, SCCB, monitor)</td><td class="r">174 MHz</td><td class="r">27 MHz</td></tr>
+</table>
+</div>
+<h2 id="s-build">Build flow</h2>
+<p>The same sources build with both flows (<a class="fig" href="#f-build">Figure </a>). The open flow (<code>open_toolchain/build.sh</code>, about 9 minutes with the WebAssembly builds of the tools) produces the complete design; the Gowin IDE project uses Gowin's synthesis and place and route. Neither needs vendor IP: the PLL is instantiated directly and every memory is inferred.</p>
+<figure class="panel" id="f-build">
+<img src="../img/buildflow.svg">
+<figcaption>Build flows</figcaption>
+</figure>
+<pre>pip install yowasp-yosys yowasp-nextpnr-himbaechel-gowin apycula
+./open_toolchain/build.sh
+openFPGALoader -b tangprimer20k open_toolchain/out/imglab_primer20k.fs      # SRAM
+openFPGALoader -b tangprimer20k -f open_toolchain/out/imglab_primer20k.fs   # flash</pre>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="chapter">
+<h1 id="ch-review">Bring-up and Design Notes</h1>
+<p>This chapter records what the first hardware test showed and the design decisions that followed. They do not change the descriptions in the earlier chapters.</p>
+<div class="tablewrap" id="t-review">
+<div class="tcap">Observations and decisions</div>
+<table>
+<tr><th class="c">#</th><th>Topic</th><th>Observation</th><th>Decision</th></tr>
+<tr><td class="c">1</td><td id="s-review-raw">RAW camera mode</td><td>with the 4K project's RAW Bayer table the picture filled half the width and no Bayer order gave correct colours: the camera did not deliver a proper mosaic in that mode</td><td>RGB565 from the camera's DSP with the esp32-camera sequence; frame size measured and shown on the LCD</td></tr>
+<tr><td class="c">2</td><td>Button names</td><td>the Dock prints the buttons 0-based (S0–S4); the first version used the schematic's 1-based names</td><td>hints and documentation use the printed names</td></tr>
+<tr><td class="c">3</td><td>SCCB acknowledge</td><td><code>NO ACK</code> was shown although the camera ran at 30 frames/s, i.e. had accepted its settings</td><td>failed writes are retried twice, the soft reset is not checked, and the LCD shows a count instead of a flag</td></tr>
+<tr><td class="c">4</td><td>Block RAM budget</td><td>the face detection needs 6 block RAMs; with the font and camera ROMs in block RAM the design needed 48 of 46</td><td>both ROMs in logic (about 400 LUTs); overlay mirror in distributed RAM</td></tr>
+<tr><td class="c">5</td><td>Face RAM coding</td><td>Yosys found no mapping for a dual-clock RAM with read-before-write on both ports</td><td>"no change" read mode; neither user reads the address it writes</td></tr>
+<tr><td class="c">6</td><td>Overlay placement</td><td>dots drawn into the camera stream would be stored with 4:2:0 colour and lose their colour</td><td>overlay drawn after the frame buffer, in the LCD domain</td></tr>
+<tr><td class="c">7</td><td>Single frame buffer</td><td>tearing is possible with fast motion</td><td>accepted; the Dock's DDR3 would allow triple buffering but needs Gowin's encrypted IP</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ================================================================== A -->
+<section class="chapter appendix">
+<h1 id="app-regen">Regenerating the Figures</h1>
+<p>Everything in this document can be rebuilt from the repository:</p>
+<pre>doc/src/waves/run_sims.sh /tmp/waves     # RTL simulations with trace windows (~8 min)
+NODE_PATH=&lt;node_modules with wavedrom&gt; python3 doc/src/make_waves.py /tmp/waves
+python3 doc/src/diagrams.py               # block diagrams
+python3 doc/src/build_doc.py              # this PDF (WeasyPrint, Roboto fonts)</pre>
+<div class="tablewrap" id="t-regen">
+<div class="tcap">Sources of the figures</div>
+<table>
+<tr><th>Files</th><th>Made by</th></tr>
+<tr><td><code>img/wave_*.svg</code></td><td><code>make_waves.py</code>: RTL traces (<code>waves/dump_*.v</code> windows) converted by <code>vcd2wave.py</code>, rendered by <code>render_wave.js</code></td></tr>
+<tr><td><code>img/reg_*.svg</code></td><td><code>make_waves.py</code>: WaveDrom bitfields</td></tr>
+<tr><td><code>img/*.svg</code> (others)</td><td><code>diagrams.py</code></td></tr>
+<tr><td><code>img/screen_*.png</code>, <code>fb_before_after.png</code></td><td>LCD frames from <code>sim/tb_system.v</code> and <code>sim/tb_face.v</code></td></tr>
+</table>
+</div>
+</section>
+
+</body>
+</html>

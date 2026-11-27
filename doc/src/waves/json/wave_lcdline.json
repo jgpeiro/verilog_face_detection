@@ -1,0 +1,40 @@
+{
+ "signal": [
+  {
+   "name": "clk_lcd",
+   "wave": "p.|..|..|..|.."
+  },
+  {
+   "name": "hc",
+   "wave": "2.|3.|4.|5.|2.",
+   "data": [
+    "0",
+    "41",
+    "43",
+    "523",
+    "0"
+   ]
+  },
+  {
+   "name": "LCD_HS",
+   "wave": "0.|1.|..|..|0."
+  },
+  {
+   "name": "LCD_DE",
+   "wave": "0.|..|1.|0.|.."
+  },
+  {
+   "name": "LCD RGB",
+   "wave": "x.|..|5.|x.|..",
+   "data": [
+    "480 pixels"
+   ]
+  }
+ ],
+ "head": {
+  "text": "one line: 525 clocks at 9 MHz = 58.3 \u00b5s (sync 41, back porch 2, active 480, front porch 2)"
+ },
+ "config": {
+  "hscale": 1
+ }
+}

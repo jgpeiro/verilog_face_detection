@@ -1,0 +1,23 @@
+{
+ "reg": [
+  {
+   "name": "face",
+   "bits": 1,
+   "type": 4
+  },
+  {
+   "name": "points",
+   "bits": 1,
+   "type": 5
+  },
+  {
+   "bits": 7,
+   "name": ""
+  }
+ ],
+ "config": {
+  "bits": 9,
+  "lanes": 1,
+  "hspace": 420
+ }
+}

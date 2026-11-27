@@ -1,0 +1,41 @@
+{
+ "signal": [
+  [
+   "short press",
+   {
+    "name": "key_n (S1)",
+    "wave": "1.010..|..101..|.."
+   },
+   {
+    "name": "pressed",
+    "wave": "0......|1......|0."
+   },
+   {
+    "name": "short_press",
+    "wave": "0......|.......|10"
+   }
+  ],
+  {},
+  [
+   "hold",
+   {
+    "name": "key_n (hold)",
+    "wave": "1.0....|..|..1..|.."
+   },
+   {
+    "name": "pressed",
+    "wave": "0......|1.|.....|0."
+   },
+   {
+    "name": "long_press",
+    "wave": "0......|.1|0....|.."
+   }
+  ]
+ ],
+ "head": {
+  "text": "a level must be stable for 20 ms (gaps); held for 700 ms it gives long_press, and no short_press on release"
+ },
+ "config": {
+  "hscale": 1
+ }
+}

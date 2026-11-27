@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220">
+<rect x="0" y="0" width="900" height="220" fill="#F4F4F4"/>
+<rect x="60" y="35" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="86.0" y="59.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 7</text>
+<text x="86.0" y="71.35" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="112" y="35" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="138.0" y="59.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 6</text>
+<text x="138.0" y="71.35" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="164" y="35" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="190.0" y="59.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 5</text>
+<text x="190.0" y="71.35" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="60" y="87" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="86.0" y="111.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 0</text>
+<text x="86.0" y="123.35000000000001" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="112" y="87" width="52" height="52" rx="0" fill="#FCF3C6" stroke="#D3BA4E" stroke-width="1"/>
+<text x="138.0" y="111.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#5E4D07">centre</text>
+<text x="138.0" y="123.35000000000001" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="164" y="87" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="190.0" y="111.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 4</text>
+<text x="190.0" y="123.35000000000001" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="60" y="139" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="86.0" y="163.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 1</text>
+<text x="86.0" y="175.35" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="112" y="139" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="138.0" y="163.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 2</text>
+<text x="138.0" y="175.35" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<rect x="164" y="139" width="52" height="52" rx="0" fill="#DCE6F5" stroke="#7D9DC8" stroke-width="1"/>
+<text x="190.0" y="163.15" font-family="Roboto, sans-serif" font-size="8.5" text-anchor="middle" font-weight="bold" fill="#1F3F73">bit 3</text>
+<text x="190.0" y="175.35" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7" text-anchor="middle" font-weight="normal" fill="#6B6B6B">Σ block</text>
+<text x="138.0" y="209" font-family="Roboto, sans-serif" font-size="8" text-anchor="middle" font-weight="normal" fill="#6B6B6B" font-style="italic">one feature: 3 × 3 blocks of w × h pixels</text>
+<rect x="300" y="40" width="240" height="120" rx="3" fill="#FFFFFF" stroke="#9C9C9C" stroke-width="1"/>
+<text x="306" y="73.9" font-family="Roboto, sans-serif" font-size="9" text-anchor="start" font-weight="bold" fill="#333333">per weak classifier</text>
+<text x="306" y="86.60000000000001" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">1. scale the rectangle: v·m/4 (m = 4..9)</text>
+<text x="306" y="96.30000000000001" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">2. sum the 9 blocks from the 64×60 image</text>
+<text x="306" y="106.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">   (one pixel per clock, centre first)</text>
+<text x="306" y="115.7" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">3. code bit = (block ≥ centre)</text>
+<text x="306" y="125.4" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">4. LUT[code] (256 bits) picks leaf 0 or 1</text>
+<text x="306" y="135.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">5. stage sum += leaf;  reject if &lt; threshold</text>
+<rect x="570" y="40" width="310" height="120" rx="3" fill="#FFFFFF" stroke="#9C9C9C" stroke-width="1"/>
+<text x="576" y="73.9" font-family="Roboto, sans-serif" font-size="9" text-anchor="start" font-weight="bold" fill="#333333">scan</text>
+<text x="576" y="86.60000000000001" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">window sizes 24, 30, 36, 42, 48, 54 px (6·m)</text>
+<text x="576" y="96.30000000000001" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">steps of 2 px in x and y</text>
+<text x="576" y="106.0" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">early rejection: most windows end in stage 1–3</text>
+<text x="576" y="115.7" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">accepted windows (≤ 32) stored in face_ram</text>
+<text x="576" y="125.4" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">best window + neighbours averaged → face box</text>
+<text x="576" y="135.1" font-family="'Roboto Condensed', Roboto, sans-serif" font-size="7.5" text-anchor="start" font-weight="normal" fill="#6B6B6B">at least 2 hits required</text>
+</svg>

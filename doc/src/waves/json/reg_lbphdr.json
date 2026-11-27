@@ -1,0 +1,41 @@
+{
+ "reg": [
+  {
+   "name": "fh",
+   "bits": 4,
+   "type": 4
+  },
+  {
+   "name": "fw",
+   "bits": 4,
+   "type": 4
+  },
+  {
+   "name": "fy",
+   "bits": 5,
+   "type": 5
+  },
+  {
+   "name": "fx",
+   "bits": 5,
+   "type": 5
+  },
+  {
+   "name": "leaf 0",
+   "bits": 7,
+   "type": 2,
+   "attr": "1/64"
+  },
+  {
+   "name": "leaf 1",
+   "bits": 7,
+   "type": 2,
+   "attr": "1/64"
+  }
+ ],
+ "config": {
+  "bits": 32,
+  "lanes": 1,
+  "hspace": 860
+ }
+}
